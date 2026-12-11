@@ -1,0 +1,11 @@
+//@version=5
+strategy("Dual SMA Cross")
+
+fastLength = 8
+slowLength = 24
+fastAverage = ta.sma(close, fastLength)
+slowAverage = ta.sma(close, slowLength)
+enterLong = ta.crossover(fastAverage, slowAverage)
+exitLong = ta.crossunder(fastAverage, slowAverage)
+plot(fastAverage, title="Fast SMA")
+plot(slowAverage, title="Slow SMA")

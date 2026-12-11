@@ -1,0 +1,75 @@
+{
+  "provenance": "Deterministic synthetic sample data generated locally for zTranspiler. Not market data.",
+  "instruments": [
+    {
+      "symbol": "EURUSD",
+      "name": "EUR/USD",
+      "asset_class": "FX",
+      "interval": "1h",
+      "currency": "USD",
+      "point_value": 1,
+      "default_quantity": 10000,
+      "file": "EURUSD-1h.csv"
+    },
+    {
+      "symbol": "ES",
+      "name": "Equity index future",
+      "asset_class": "Financial futures",
+      "interval": "1h",
+      "currency": "USD",
+      "point_value": 50,
+      "default_quantity": 1,
+      "file": "ES-1h.csv"
+    },
+    {
+      "symbol": "XAUUSD",
+      "name": "Gold spot",
+      "asset_class": "Spot commodity",
+      "interval": "1h",
+      "currency": "USD",
+      "point_value": 1,
+      "default_quantity": 1,
+      "file": "XAUUSD-1h.csv"
+    },
+    {
+      "symbol": "CL",
+      "name": "Crude oil future",
+      "asset_class": "Commodity futures",
+      "interval": "1h",
+      "currency": "USD",
+      "point_value": 1000,
+      "default_quantity": 1,
+      "file": "CL-1h.csv"
+    },
+    {
+      "symbol": "MSFT",
+      "name": "Sample equity",
+      "asset_class": "Equity",
+      "interval": "1h",
+      "currency": "USD",
+      "point_value": 1,
+      "default_quantity": 10,
+      "file": "MSFT-1h.csv"
+    },
+    {
+      "symbol": "US10Y",
+      "name": "US Treasury note sample",
+      "asset_class": "Bond",
+      "interval": "1h",
+      "currency": "USD",
+      "point_value": 10,
+      "default_quantity": 1,
+      "file": "US10Y-1h.csv"
+    },
+    {
+      "symbol": "SPY",
+      "name": "Sample ETF",
+      "asset_class": "ETF",
+      "interval": "1h",
+      "currency": "USD",
+      "point_value": 1,
+      "default_quantity": 10,
+      "file": "SPY-1h.csv"
+    }
+  ]
+}

@@ -1,0 +1,287 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#10151b" />
+    <title>zTranspiler | Strategy Research</title>
+    <link rel="stylesheet" href="/styles.css" />
+    <script src="/app.js" defer></script>
+  </head>
+  <body>
+    <header class="topbar">
+      <a class="brand" href="/" aria-label="zTranspiler home">
+        <span class="brand-mark">z</span>
+        <span>StratLab</span>
+      </a>
+      <div class="topbar-context">
+        <span class="status-dot"></span>
+        <span>Local research workspace</span>
+      </div>
+      <div class="topbar-version">ENGINE 0.1.0</div>
+    </header>
+
+    <main class="workspace">
+      <section class="page-heading">
+        <div>
+          <p class="eyebrow">STRATEGY WORKBENCH</p>
+          <h1>Research workspace</h1>
+          <p class="muted">
+            Edit a supported Pine subset, inspect its signals, and run a bar-based sample backtest.
+          </p>
+        </div>
+        <div class="sample-badge">
+          <span class="badge-icon">S</span>
+          <span>
+            <strong>Sample data only</strong>
+            <small>Local synthetic OHLCV</small>
+          </span>
+        </div>
+      </section>
+
+      <section class="control-row panel" aria-label="Backtest settings">
+        <label class="field field-instrument">
+          <span>Instrument</span>
+          <select id="instrument-select" disabled></select>
+        </label>
+        <label class="field">
+          <span>Quantity</span>
+          <input id="quantity-input" type="number" min="0.000001" step="1" value="10000" />
+        </label>
+        <label class="field">
+          <span>Starting cash</span>
+          <input id="starting-cash-input" type="number" min="1" step="1000" value="10000" />
+        </label>
+        <label class="field">
+          <span>Commission / unit</span>
+          <input id="commission-input" type="number" min="0" step="0.00001" value="0" />
+        </label>
+        <label class="field">
+          <span>Slippage (bps)</span>
+          <input id="slippage-input" type="number" min="0" step="0.1" value="0" />
+        </label>
+        <button id="run-button" class="primary-button" type="button" disabled>
+          <span id="run-spinner" class="spinner" aria-hidden="true" hidden></span>
+          <span id="run-icon" class="play-icon" aria-hidden="true">▶</span>
+          <span id="run-button-label">Run strategy</span>
+        </button>
+      </section>
+
+      <div id="notice" class="notice" role="status" aria-live="polite">Loading local sample data...</div>
+      <section id="error-panel" class="error-panel" role="alert" hidden></section>
+
+      <div class="main-grid">
+        <section class="panel editor-panel">
+          <div class="panel-heading">
+            <div>
+              <p class="eyebrow">SOURCE</p>
+              <h2>Strategy script</h2>
+            </div>
+            <span id="pine-version" class="small-chip">Pine v5</span>
+          </div>
+
+          <div class="mode-switch" role="tablist" aria-label="Strategy authoring mode">
+            <button class="mode-tab active" type="button" data-mode="blocks" aria-selected="true">
+              Block builder
+            </button>
+            <button class="mode-tab" type="button" data-mode="pine" aria-selected="false">
+              Pine source
+            </button>
+          </div>
+
+          <div id="block-builder" class="block-builder">
+            <div class="block-row">
+              <span class="block-index">01</span>
+              <div class="block-content">
+                <strong>Price input</strong>
+                <small>Use the close series from the selected dataset.</small>
+              </div>
+              <span class="block-value">close</span>
+            </div>
+            <div class="block-row">
+              <span class="block-index">02</span>
+              <div class="block-content">
+                <strong>Fast SMA</strong>
+                <small>Short lookback window.</small>
+              </div>
+              <label class="block-input">
+                <span class="sr-only">Fast SMA length</span>
+                <input id="fast-length" type="number" min="2" max="100" value="8" />
+              </label>
+            </div>
+            <div class="block-row">
+              <span class="block-index">03</span>
+              <div class="block-content">
+                <strong>Slow SMA</strong>
+                <small>Longer lookback window.</small>
+              </div>
+              <label class="block-input">
+                <span class="sr-only">Slow SMA length</span>
+                <input id="slow-length" type="number" min="3" max="200" value="24" />
+              </label>
+            </div>
+            <div class="block-row">
+              <span class="block-index">04</span>
+              <div class="block-content">
+                <strong>Entry and exit</strong>
+                <small>Enter when fast crosses above slow. Exit when it crosses below.</small>
+              </div>
+              <span class="block-value">cross events</span>
+            </div>
+            <div class="block-row">
+              <span class="block-index">05</span>
+              <div class="block-content">
+                <strong>Chart outputs</strong>
+                <small>Plot both averages over price.</small>
+              </div>
+              <span class="block-value">2 plots</span>
+            </div>
+            <div class="builder-footer">
+              <span id="builder-validation">This block graph maps to the supported SMA crossover engine.</span>
+              <button id="apply-blocks" class="secondary-button" type="button">Apply blocks to strategy</button>
+            </div>
+          </div>
+
+          <div id="pine-editor-panel" hidden>
+            <label class="sr-only" for="source-editor">Pine strategy source</label>
+            <textarea
+              id="source-editor"
+              spellcheck="false"
+              autocapitalize="off"
+              autocomplete="off"
+              autocorrect="off"
+              aria-describedby="language-help"
+            ></textarea>
+            <div class="editor-footer">
+              <span id="language-help">
+                Supported now: strategy, integer lengths, ta.sma, crossover/crossunder, plot.
+              </span>
+              <span id="source-count">0 chars</span>
+            </div>
+          </div>
+        </section>
+
+        <section class="panel chart-panel">
+          <div class="panel-heading chart-heading">
+            <div>
+              <p class="eyebrow">PRICE &amp; SIGNALS</p>
+              <h2 id="chart-title">EUR/USD · 1h</h2>
+            </div>
+            <span id="bar-count" class="muted small-text">No bars loaded</span>
+          </div>
+          <div class="chart-wrap">
+            <canvas id="price-chart" aria-label="Price chart with moving averages"></canvas>
+            <div id="chart-empty" class="chart-empty">Run the strategy to draw its outputs.</div>
+          </div>
+          <div id="chart-legend" class="chart-legend"></div>
+          <div id="bar-detail" class="bar-detail">Point to the chart to inspect a bar.</div>
+        </section>
+      </div>
+
+      <section class="results-section">
+        <div class="section-heading">
+          <div>
+            <p class="eyebrow">RUN OUTPUT</p>
+            <h2>Backtest results</h2>
+          </div>
+          <span id="run-status" class="run-status">Not run</span>
+        </div>
+        <div id="metric-grid" class="metric-grid">
+          <article class="metric-card">
+            <span>Net P&amp;L</span>
+            <strong id="metric-pnl">--</strong>
+            <small id="metric-currency">sample units</small>
+          </article>
+          <article class="metric-card">
+            <span>Total return</span>
+            <strong id="metric-return">--</strong>
+            <small>on configured starting cash</small>
+          </article>
+          <article class="metric-card">
+            <span>Max drawdown</span>
+            <strong id="metric-drawdown">--</strong>
+            <small>close-marked equity</small>
+          </article>
+          <article class="metric-card">
+            <span>Win rate</span>
+            <strong id="metric-win-rate">--</strong>
+            <small id="metric-trades">0 closed trades</small>
+          </article>
+          <article class="metric-card">
+            <span>Profit factor</span>
+            <strong id="metric-profit-factor">--</strong>
+            <small>closed trades only</small>
+          </article>
+        </div>
+
+        <div class="results-grid">
+          <section class="panel table-panel">
+            <div class="panel-heading compact-heading">
+              <div>
+                <p class="eyebrow">LEDGER</p>
+                <h3>Closed trades</h3>
+              </div>
+              <span id="trade-count" class="small-chip">0</span>
+            </div>
+            <div class="table-scroll">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Entry</th>
+                    <th>Exit</th>
+                    <th>Entry price</th>
+                    <th>Exit price</th>
+                    <th>Net P&amp;L</th>
+                  </tr>
+                </thead>
+                <tbody id="trade-rows">
+                  <tr>
+                    <td class="empty-cell" colspan="5">Run a strategy to populate the ledger.</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+            <p id="open-position" class="open-position" hidden></p>
+          </section>
+
+          <section class="panel code-panel">
+            <div class="panel-heading compact-heading">
+              <div>
+                <p class="eyebrow">PORTABILITY</p>
+                <h3>Generated code</h3>
+              </div>
+              <div class="tab-list" role="tablist" aria-label="Generated code language">
+                <button class="code-tab active" type="button" data-target="python">Python</button>
+                <button class="code-tab" type="button" data-target="javascript">JavaScript</button>
+              </div>
+            </div>
+            <pre class="code-output">
+              <code id="generated-code">Run a supported strategy to generate code.</code>
+            </pre>
+          </section>
+        </div>
+      </section>
+
+      <details class="panel behavior-panel">
+        <summary>Execution rules and current limits</summary>
+        <div class="behavior-copy">
+          <p>
+            Signals are evaluated after each closed bar and filled at the next bar open. The sample
+            engine is long-only, holds one position at a time, leaves an open position unclosed at
+            the end of the dataset, and does not model margin or buying power. Commission and
+            slippage default to zero and are shown above.
+          </p>
+          <p>
+            Only local synthetic sample data is loaded. This starter does not connect to brokers,
+            fetch market data, or model intrabar fills. Unsupported Pine syntax returns a
+            line-specific error instead of being ignored.
+          </p>
+        </div>
+      </details>
+
+      <footer class="page-footer">
+        zTranspiler starter · deterministic local samples · no live data or order routing
+      </footer>
+    </main>
+  </body>
+</html>
